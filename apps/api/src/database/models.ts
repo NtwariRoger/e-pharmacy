@@ -1,0 +1,61 @@
+import { ModelDefinition } from '@nestjs/mongoose';
+import { ModelName } from './model-names';
+import { AuditLogSchema } from './schemas/audit-log.schema';
+import { BrandSchema } from './schemas/brand.schema';
+import { CartSchema } from './schemas/cart.schema';
+import { CategorySchema } from './schemas/category.schema';
+import { CouponSchema } from './schemas/coupon.schema';
+import { DeliverySchema } from './schemas/delivery.schema';
+import { DeliveryZoneSchema } from './schemas/delivery-zone.schema';
+import { InventoryBatchSchema } from './schemas/inventory-batch.schema';
+import { LedgerEntrySchema } from './schemas/ledger-entry.schema';
+import { NotificationSchema } from './schemas/notification.schema';
+import { OrderSchema } from './schemas/order.schema';
+import { OtpCodeSchema } from './schemas/otp-code.schema';
+import { PaymentSchema } from './schemas/payment.schema';
+import { PayoutSchema } from './schemas/payout.schema';
+import { PrescriptionSchema } from './schemas/prescription.schema';
+import { ProductSchema } from './schemas/product.schema';
+import { RefreshSessionSchema } from './schemas/refresh-session.schema';
+import { ReviewSchema } from './schemas/review.schema';
+import { SellerSchema } from './schemas/seller.schema';
+import { SettingSchema } from './schemas/setting.schema';
+import { SubOrderSchema } from './schemas/sub-order.schema';
+import { TransactionSchema } from './schemas/transaction.schema';
+import { UserSchema } from './schemas/user.schema';
+import { WalletSchema } from './schemas/wallet.schema';
+import { WebhookEventSchema } from './schemas/webhook-event.schema';
+import { BannerSchema, CmsPageSchema } from './schemas/cms.schema';
+import { PushTokenSchema } from './schemas/push-token.schema';
+
+/** Every collection in the system. Registered once, globally, by DatabaseModule. */
+export const MODEL_DEFINITIONS: ModelDefinition[] = [
+  { name: ModelName.User, schema: UserSchema },
+  { name: ModelName.Seller, schema: SellerSchema },
+  { name: ModelName.Category, schema: CategorySchema },
+  { name: ModelName.Brand, schema: BrandSchema },
+  { name: ModelName.Product, schema: ProductSchema },
+  { name: ModelName.InventoryBatch, schema: InventoryBatchSchema },
+  { name: ModelName.Cart, schema: CartSchema },
+  { name: ModelName.Order, schema: OrderSchema },
+  { name: ModelName.SubOrder, schema: SubOrderSchema },
+  { name: ModelName.Prescription, schema: PrescriptionSchema },
+  { name: ModelName.Payment, schema: PaymentSchema },
+  { name: ModelName.Transaction, schema: TransactionSchema },
+  { name: ModelName.Wallet, schema: WalletSchema },
+  { name: ModelName.LedgerEntry, schema: LedgerEntrySchema },
+  { name: ModelName.Payout, schema: PayoutSchema },
+  { name: ModelName.Delivery, schema: DeliverySchema },
+  { name: ModelName.DeliveryZone, schema: DeliveryZoneSchema },
+  { name: ModelName.Review, schema: ReviewSchema },
+  { name: ModelName.Coupon, schema: CouponSchema },
+  { name: ModelName.Notification, schema: NotificationSchema },
+  { name: ModelName.AuditLog, schema: AuditLogSchema },
+  { name: ModelName.Setting, schema: SettingSchema },
+  { name: ModelName.OtpCode, schema: OtpCodeSchema },
+  { name: ModelName.RefreshSession, schema: RefreshSessionSchema },
+  { name: ModelName.WebhookEvent, schema: WebhookEventSchema },
+  { name: ModelName.CmsPage, schema: CmsPageSchema },
+  { name: ModelName.Banner, schema: BannerSchema },
+  { name: ModelName.PushToken, schema: PushTokenSchema },
+];

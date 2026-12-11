@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Cache MongoDB binaries (mongodb-memory-server)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-v1
+      - run: npm ci --no-audit --no-fund
+      - name: Dependency audit (production deps, high+)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
+      - run: npm run build:shared && npm run typecheck -w @ropharma/api
+      - run: npm test
+      - run: npm run build:api
+      - name: Build Docker image
+        run: docker build -f apps/api/Dockerfile -t ropharma-api:ci .
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:shared && npm run typecheck -w @ropharma/web
+      - run: npm run build -w @ropharma/web
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+      - name: Build Docker image
+        run: docker build -f apps/web/Dockerfile -t ropharma-web:ci .

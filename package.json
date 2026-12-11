@@ -1,0 +1,25 @@
+{
+  "name": "ropharma",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RoPharma - multi-vendor online pharmacy marketplace",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:shared": "npm run build -w @ropharma/shared",
+    "build": "npm run build:shared && npm run build -w @ropharma/api && npm run build -w @ropharma/web",
+    "build:api": "npm run build:shared && npm run build -w @ropharma/api",
+    "build:web": "npm run build:shared && npm run build -w @ropharma/web",
+    "dev:api": "npm run build:shared && npm run dev -w @ropharma/api",
+    "dev:web": "npm run build:shared && npm run dev -w @ropharma/web",
+    "test": "npm run build:shared && npm test -w @ropharma/api",
+    "typecheck": "npm run build:shared && npm run typecheck -w @ropharma/api && npm run typecheck -w @ropharma/web",
+    "seed": "npm run build:shared && npm run seed -w @ropharma/api",
+    "db:sync-indexes": "npm run db:sync-indexes -w @ropharma/api"
+  },
+  "engines": {
+    "node": ">=20.10"
+  }
+}

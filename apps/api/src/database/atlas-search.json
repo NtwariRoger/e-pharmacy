@@ -1,0 +1,32 @@
+{
+  "name": "products_search",
+  "collectionName": "products",
+  "database": "ropharma",
+  "definition": {
+    "analyzer": "lucene.standard",
+    "mappings": {
+      "dynamic": false,
+      "fields": {
+        "name": [
+          { "type": "string", "analyzer": "lucene.standard" },
+          { "type": "autocomplete", "tokenization": "edgeGram", "minGrams": 2, "maxGrams": 15, "foldDiacritics": true }
+        ],
+        "genericName": [
+          { "type": "string", "analyzer": "lucene.standard" },
+          { "type": "autocomplete", "tokenization": "edgeGram", "minGrams": 2, "maxGrams": 15, "foldDiacritics": true }
+        ],
+        "brandName": { "type": "string" },
+        "tags": { "type": "string" },
+        "activeIngredients": {
+          "type": "document",
+          "fields": { "name": { "type": "string" } }
+        },
+        "status": { "type": "token" },
+        "isRx": { "type": "boolean" },
+        "price": { "type": "number" },
+        "categoryPath": { "type": "objectId" },
+        "sellerId": { "type": "objectId" }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "@ropharma/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Types, enums, RBAC permissions and Zod schemas shared by the API and web apps",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

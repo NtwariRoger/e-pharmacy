@@ -1,0 +1,95 @@
+# Local development stack.
+#
+#   docker compose up -d mongo redis          # just the databases; run the API with `npm run dev:api`
+#   docker compose --profile full up -d       # databases + API + web (http://localhost:3000)
+#
+# MongoDB runs as a single-node REPLICA SET ("rs0") so multi-document transactions work,
+# exactly like MongoDB Atlas. The healthcheck initiates the replica set on first start.
+#
+# Connection strings:
+#   from your machine:      mongodb://localhost:27017/?directConnection=true
+#   from another container: mongodb://mongo:27017/?replicaSet=rs0
+
+services:
+  mongo:
+    image: mongo:7.0
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # rs.status() fails until the set is initiated; initiate it once, then report health.
+      test: >
+        mongosh --quiet --eval "
+          try { rs.status().ok }
+          catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }
+        "
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    env_file:
+      - apps/api/.env
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/?replicaSet=rs0
+      REDIS_URL: redis://redis:6379
+      MONGODB_AUTO_INDEX: "true"
+      COOKIE_SECURE: "false"
+      OTP_DEV_ECHO: "false"
+      # Redis-backed queues and shared rate limits, as in production.
+      QUEUE_DRIVER: bullmq
+      THROTTLE_REDIS: "true"
+      # Local file storage inside a volume. Use STORAGE_DRIVER=s3 for real deployments.
+      STORAGE_DRIVER: local
+      LOCAL_STORAGE_DIR: /app/storage
+    volumes:
+      - api-storage:/app/storage
+    ports:
+      - "4000:4000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        API_INTERNAL_URL: http://api:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+  redis-data:
+  api-storage:
